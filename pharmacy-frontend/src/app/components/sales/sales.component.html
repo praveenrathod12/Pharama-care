@@ -1,0 +1,281 @@
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-1"><i class="fas fa-chart-line me-2 text-success"></i>Sales Analytics</h2>
+      <p class="text-muted mb-0">Comprehensive sales performance and drug analytics</p>
+    </div>
+    <button class="btn btn-outline-secondary" onclick="history.back()">
+      <i class="fas fa-arrow-left me-2"></i>Back
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+        <div class="card-body text-center">
+          <div class="bg-success bg-opacity-10 rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-dollar-sign text-success fs-4"></i>
+          </div>
+          <h6 class="text-muted mb-1">Total Revenue</h6>
+          <h4 class="mb-0 text-success">${{ totalRevenue | number:'1.2-2' }}</h4>
+          <small class="badge" [ngClass]="'bg-' + getGrowthColor(revenueGrowthPercentage)">
+            <i class="fas me-1" [ngClass]="getGrowthIcon(revenueGrowthPercentage)"></i>
+            {{ revenueGrowthPercentage > 0 ? '+' : '' }}{{ revenueGrowthPercentage | number:'1.1-1' }}%
+          </small>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+        <div class="card-body text-center">
+          <div class="bg-primary bg-opacity-10 rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-shopping-cart text-primary fs-4"></i>
+          </div>
+          <h6 class="text-muted mb-1">Total Orders</h6>
+          <h4 class="mb-0 text-primary">{{ totalOrders }}</h4>
+          <small class="badge" [ngClass]="'bg-' + getGrowthColor(orderGrowthPercentage)">
+            <i class="fas me-1" [ngClass]="getGrowthIcon(orderGrowthPercentage)"></i>
+            {{ orderGrowthPercentage > 0 ? '+' : '' }}{{ orderGrowthPercentage | number:'1.1-1' }}%
+          </small>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm h-100 border-start border-info border-4">
+        <div class="card-body text-center">
+          <div class="bg-info bg-opacity-10 rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-pills text-info fs-4"></i>
+          </div>
+          <h6 class="text-muted mb-1">Units Sold</h6>
+          <h4 class="mb-0 text-info">{{ totalSales }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+        <div class="card-body text-center">
+          <div class="bg-warning bg-opacity-10 rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-clock text-warning fs-4"></i>
+          </div>
+          <h6 class="text-muted mb-1">Pending Orders</h6>
+          <h4 class="mb-0 text-warning">{{ pendingOrders }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+        <div class="card-body text-center">
+          <div class="bg-success bg-opacity-10 rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-check-circle text-success fs-4"></i>
+          </div>
+          <h6 class="text-muted mb-1">Completed</h6>
+          <h4 class="mb-0 text-success">{{ completedOrders }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+        <div class="card-body text-center">
+          <div class="bg-danger bg-opacity-10 rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-star text-danger fs-4"></i>
+          </div>
+          <h6 class="text-muted mb-1">Special Orders</h6>
+          <h4 class="mb-0 text-danger">{{ specialOrdersCount }}</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Trends Chart -->
+  <div class="row g-4 mb-5" *ngIf="monthlyTrends.length > 0">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Monthly Order Trends</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-lg-2 col-md-4 col-sm-6" *ngFor="let trend of monthlyTrends">
+              <div class="card border-0 bg-light h-100">
+                <div class="card-body text-center p-3">
+                  <h6 class="text-muted mb-1">{{ trend.month }}</h6>
+                  <div class="mb-2">
+                    <div class="fw-bold text-primary">{{ trend.orders }} Orders</div>
+                    <div class="small text-success">${{ trend.revenue | number:'1.0-0' }}</div>
+                    <div class="small text-info">{{ trend.quantity }} Units</div>
+                  </div>
+                  <span class="badge" [ngClass]="'bg-' + getGrowthColor(trend.growthPercentage)">
+                    <i class="fas me-1" [ngClass]="getGrowthIcon(trend.growthPercentage)"></i>
+                    {{ trend.growthPercentage > 0 ? '+' : '' }}{{ trend.growthPercentage | number:'1.1-1' }}%
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders and Top Drugs -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Recent Orders</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Order ID</th>
+                  <th>Drug</th>
+                  <th>Quantity</th>
+                  <th>Revenue</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let order of recentOrders">
+                  <td><span class="badge bg-secondary">#{{ order.orderId }}</span></td>
+                  <td>{{ order.drugName }}</td>
+                  <td>{{ order.quantity }}</td>
+                  <td class="text-success fw-bold">${{ order.revenue | number:'1.2-2' }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="{
+                      'bg-warning': order.status === 'Pending',
+                      'bg-success': order.status === 'Completed',
+                      'bg-danger': order.status === 'Cancelled'
+                    }">{{ order.status }}</span>
+                  </td>
+                  <td>{{ order.placedAt | date:'short' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Top Performing Drugs</h5>
+        </div>
+        <div class="card-body">
+          <div *ngFor="let drug of topPerformingDrugs; let i = index" class="d-flex align-items-center mb-3">
+            <div class="flex-shrink-0">
+              <div class="bg-success bg-opacity-10 rounded-circle p-2 text-center" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <span class="fw-bold text-success">{{ i + 1 }}</span>
+              </div>
+            </div>
+            <div class="flex-grow-1 ms-3">
+              <h6 class="mb-1">{{ drug.drugName }}</h6>
+              <small class="text-muted">{{ drug.totalQuantitySold }} units • ${{ drug.totalRevenue | number:'1.2-2' }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Loading sales analytics...</p>
+  </div>
+
+  <!-- Drug Sales Analytics -->
+  <div *ngIf="salesData.length > 0" class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h4 class="mb-0"><i class="fas fa-chart-pie me-2 text-primary"></i>Drug Performance Analytics</h4>
+      <span class="badge bg-primary fs-6 px-3 py-2">{{ salesData.length }} drugs</span>
+    </div>
+    
+    <div class="row g-4">
+      <div class="col-lg-6 col-xl-4" *ngFor="let drug of salesData; let i = index">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-gradient text-white" [ngClass]="{
+            'bg-primary': i % 4 === 0,
+            'bg-success': i % 4 === 1,
+            'bg-info': i % 4 === 2,
+            'bg-warning': i % 4 === 3
+          }">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="mb-0 fw-bold">{{ drug.drugName }}</h6>
+              <span class="badge bg-light text-dark">#{{ drug.drugId }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row text-center mb-3">
+              <div class="col-4">
+                <div class="metric">
+                  <div class="metric-value text-success fw-bold fs-5">{{ drug.totalQuantitySold }}</div>
+                  <div class="metric-label">Units Sold</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="metric">
+                  <div class="metric-value text-primary fw-bold fs-5">{{ drug.totalOrders }}</div>
+                  <div class="metric-label">Orders</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="metric">
+                  <div class="metric-value text-info fw-bold fs-5">${{ drug.totalRevenue | number:'1.2-2' }}</div>
+                  <div class="metric-label">Revenue</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row text-center mb-3">
+              <div class="col-6">
+                <div class="metric">
+                  <div class="metric-value fw-bold">${{ drug.averageOrderValue | number:'1.2-2' }}</div>
+                  <div class="metric-label">Avg Order</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="metric">
+                  <div class="metric-value fw-bold">{{ drug.averageQuantityPerOrder | number:'1.1-1' }}</div>
+                  <div class="metric-label">Avg Qty/Order</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <span class="badge fs-6 px-3 py-2" [ngClass]="'bg-' + getGrowthColor(drug.growthPercentage)">
+                <i class="fas me-1" [ngClass]="getGrowthIcon(drug.growthPercentage)"></i>
+                {{ drug.growthPercentage > 0 ? '+' : '' }}{{ drug.growthPercentage | number:'1.1-1' }}% Growth
+              </span>
+            </div>
+            
+            <hr class="my-3">
+            <div class="text-center">
+              <small class="text-muted">
+                <i class="fas fa-industry me-1"></i>{{ drug.manufacturer }}
+                <br>
+                <i class="fas fa-dollar-sign me-1"></i>{{ drug.unitPrice | currency }} per unit
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && salesData.length === 0" class="text-center py-5">
+    <div class="mb-4">
+      <i class="fas fa-chart-line text-muted" style="font-size: 4rem;"></i>
+    </div>
+    <h4 class="text-muted">No Sales Data Available</h4>
+    <p class="text-muted">No orders have been placed yet. Sales analytics will appear here once orders are made.</p>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger" role="alert">
+    <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+  </div>
+</div>

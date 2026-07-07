@@ -1,0 +1,156 @@
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-1"><i class="fas fa-pills me-2 text-primary"></i>Drug Management</h2>
+      <p class="text-muted mb-0">Manage and view drug inventory</p>
+    </div>
+    <button class="btn btn-outline-secondary" onclick="history.back()">
+      <i class="fas fa-arrow-left me-2"></i>Back
+    </button>
+  </div>
+  
+  <div class="card mb-4 border-0 shadow-sm">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Actions</label>
+          <div>
+            <button class="btn btn-primary" (click)="getAllDrugs()" [disabled]="loading">
+              <i class="fas fa-list me-2"></i>Get All Drugs
+            </button>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Search by Drug ID</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="number" class="form-control" [(ngModel)]="searchId" placeholder="Enter Drug ID">
+            <button class="btn btn-outline-primary" (click)="getDrugById()" [disabled]="loading">
+              Search
+            </button>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-outline-secondary w-100" (click)="clearResults()">
+            <i class="fas fa-times me-2"></i>Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Loading drugs...</p>
+  </div>
+
+  <!-- All Drugs Cards -->
+  <div *ngIf="drugs.length > 0" class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h4 class="mb-0"><i class="fas fa-pills me-2 text-primary"></i>All Drugs</h4>
+      <span class="badge bg-primary fs-6 px-3 py-2">{{ drugs.length }} items</span>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6" *ngFor="let drug of drugs; let i = index">
+        <div class="card drug-card h-100 border-0 shadow-sm" [ngClass]="'border-' + getDrugCardColor(i)">
+          <div class="card-header text-white" [ngClass]="'bg-' + getDrugCardColor(i)">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="mb-0 fw-bold">{{ drug.name }}</h6>
+              <span class="badge bg-light text-dark">#{{ drug.drugId }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row text-center">
+              <div class="col-4">
+                <div class="metric">
+                  <div class="metric-value text-success fw-bold">{{ drug.price | currency }}</div>
+                  <div class="metric-label">Price</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="metric">
+                  <div class="metric-value fw-bold" [ngClass]="{
+                    'text-success': drug.stock > 50,
+                    'text-warning': drug.stock > 10 && drug.stock <= 50,
+                    'text-danger': drug.stock <= 10
+                  }">{{ drug.stock }}</div>
+                  <div class="metric-label">Stock</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="metric">
+                  <span class="badge" [ngClass]="{
+                    'bg-success': drug.stock > 10,
+                    'bg-warning text-dark': drug.stock > 0 && drug.stock <= 10,
+                    'bg-danger': drug.stock === 0
+                  }">{{ drug.stock > 10 ? 'Available' : (drug.stock > 0 ? 'Low' : 'Out') }}</span>
+                  <div class="metric-label mt-1">Status</div>
+                </div>
+              </div>
+            </div>
+            <hr class="my-3">
+            <div class="text-center">
+              <small class="text-muted"><i class="fas fa-industry me-1"></i>{{ drug.manufacturer }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single Drug Card -->
+  <div *ngIf="selectedDrug" class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h4 class="mb-0"><i class="fas fa-pill me-2 text-info"></i>Drug Details</h4>
+      <span class="badge bg-info fs-6 px-3 py-2">ID: {{ selectedDrug.drugId }}</span>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-md-10">
+        <div class="card drug-card border-0 shadow border-info">
+          <div class="card-header bg-info text-white">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 fw-bold">{{ selectedDrug.name }}</h5>
+              <span class="badge bg-light text-dark">#{{ selectedDrug.drugId }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row text-center">
+              <div class="col-4">
+                <div class="metric">
+                  <div class="metric-value text-success fw-bold fs-3">{{ selectedDrug.price | currency }}</div>
+                  <div class="metric-label">Price</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="metric">
+                  <div class="metric-value fw-bold fs-3" [ngClass]="{
+                    'text-success': selectedDrug.stock > 50,
+                    'text-warning': selectedDrug.stock > 10 && selectedDrug.stock <= 50,
+                    'text-danger': selectedDrug.stock <= 10
+                  }">{{ selectedDrug.stock }}</div>
+                  <div class="metric-label">Stock</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="metric">
+                  <span class="badge fs-6" [ngClass]="{
+                    'bg-success': selectedDrug.stock > 10,
+                    'bg-warning text-dark': selectedDrug.stock > 0 && selectedDrug.stock <= 10,
+                    'bg-danger': selectedDrug.stock === 0
+                  }">{{ selectedDrug.stock > 10 ? 'Available' : (selectedDrug.stock > 0 ? 'Low Stock' : 'Out of Stock') }}</span>
+                  <div class="metric-label mt-2">Status</div>
+                </div>
+              </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+              <h6 class="text-muted"><i class="fas fa-industry me-2"></i>{{ selectedDrug.manufacturer }}</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

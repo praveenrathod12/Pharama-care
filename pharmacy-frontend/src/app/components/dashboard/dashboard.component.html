@@ -1,0 +1,408 @@
+<div class="container-fluid">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand" href="#">Pharmacy Management</a>
+      <div class="navbar-nav ms-auto">
+        <span class="navbar-text me-3">Welcome, {{ userType === 'admin' ? 'Admin' : 'Doctor' }}!</span>
+        <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <div class="row">
+      <div class="col-12">
+        <h2>My Dashboard</h2>
+        <p class="text-muted">Welcome to the Pharmacy Management System</p>
+        
+
+
+
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col-md-3 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <i class="fas fa-pills fa-3x text-primary mb-3"></i>
+            <h5 class="card-title">Drugs</h5>
+            <p class="card-text">{{ userType === 'admin' ? 'Manage drug inventory' : 'View available drugs' }}</p>
+            <button class="btn btn-primary" (click)="navigateToDrugs()" [disabled]="loading">View Drugs</button>
+          </div>
+        </div>
+      </div>
+
+
+
+      <div class="col-md-3 mb-3" *ngIf="userType === 'admin'">
+        <div class="card text-center">
+          <div class="card-body">
+            <i class="fas fa-shopping-cart fa-3x text-warning mb-3"></i>
+            <h5 class="card-title">Sales</h5>
+            <p class="card-text">Process sales</p>
+            <button class="btn btn-warning" (click)="navigateToSales()" [disabled]="loading">View Sales</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3" *ngIf="userType === 'admin'">
+        <div class="card text-center">
+          <div class="card-body">
+            <i class="fas fa-truck fa-3x text-info mb-3"></i>
+            <h5 class="card-title">Suppliers</h5>
+            <p class="card-text">Manage suppliers</p>
+            <button class="btn btn-info" (click)="viewSuppliers()" [disabled]="loading">View Suppliers</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3" *ngIf="userType === 'admin'">
+        <div class="card text-center">
+          <div class="card-body">
+            <i class="fas fa-star fa-3x text-warning mb-3"></i>
+            <h5 class="card-title">Special Orders</h5>
+            <p class="card-text">Manage special requests</p>
+            <button class="btn btn-warning" (click)="navigateToAdminSpecialOrders()" [disabled]="loading">View Special Orders</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3" *ngIf="userType === 'admin'">
+        <div class="card text-center">
+          <div class="card-body">
+            <i class="fas fa-clipboard-list fa-3x text-primary mb-3"></i>
+            <h5 class="card-title">Doctor Orders</h5>
+            <p class="card-text">Review and approve orders</p>
+            <button class="btn btn-primary" (click)="navigateToAdminOrders()" [disabled]="loading">Manage Orders</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3" *ngIf="userType === 'admin'">
+        <div class="card text-center">
+          <div class="card-body">
+            <i class="fas fa-warehouse fa-3x text-success mb-3"></i>
+            <h5 class="card-title">Inventory</h5>
+            <p class="card-text">Manage drug inventory</p>
+            <button class="btn btn-success" (click)="navigateToInventory()" [disabled]="loading">View Inventory</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3" *ngIf="userType === 'doctor'">
+        <div class="card text-center">
+          <div class="card-body">
+            <i class="fas fa-prescription-bottle-alt fa-3x text-success mb-3"></i>
+            <h5 class="card-title">Place Order</h5>
+            <p class="card-text">Order drugs from inventory</p>
+            <button class="btn btn-success" (click)="placeOrder()" [disabled]="loading">Place Order</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3" *ngIf="userType === 'doctor'">
+        <div class="card text-center">
+          <div class="card-body">
+            <i class="fas fa-star fa-3x text-warning mb-3"></i>
+            <h5 class="card-title">Special Orders</h5>
+            <p class="card-text">Request unavailable drugs</p>
+            <button class="btn btn-warning" (click)="navigateToSpecialOrders()" [disabled]="loading">Special Orders</button>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+
+    <!-- Inventory Management Section -->
+    <div class="row mt-4" *ngIf="showInventorySection && userType === 'admin'">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-success text-white">
+            <h4 class="mb-0"><i class="fas fa-warehouse me-2"></i>Inventory Management</h4>
+          </div>
+          <div class="card-body">
+            <!-- Add Drug Form -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <h5>Add New Drug</h5>
+                <div class="row g-3">
+                  <div class="col-md-3">
+                    <input type="text" class="form-control" [(ngModel)]="newDrug.name" placeholder="Drug Name">
+                  </div>
+                  <div class="col-md-3">
+                    <input type="text" class="form-control" [(ngModel)]="newDrug.manufacturer" placeholder="Manufacturer">
+                  </div>
+                  <div class="col-md-2">
+                    <input type="number" class="form-control" [(ngModel)]="newDrug.price" placeholder="Price" step="0.01" min="0.01">
+                  </div>
+                  <div class="col-md-2">
+                    <input type="number" class="form-control" [(ngModel)]="newDrug.stock" placeholder="Stock" min="1">
+                  </div>
+                  <div class="col-md-2">
+                    <button class="btn btn-success w-100" (click)="addDrugToInventory()" [disabled]="loading">
+                      <i class="fas fa-plus me-1"></i>Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Update Stock Form -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <h5>Update Stock</h5>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <input type="number" class="form-control" [(ngModel)]="updateStock.drugId" placeholder="Drug ID" min="1">
+                  </div>
+                  <div class="col-md-4">
+                    <input type="number" class="form-control" [(ngModel)]="updateStock.quantity" placeholder="New Quantity" min="0">
+                  </div>
+                  <div class="col-md-4">
+                    <button class="btn btn-warning w-100" (click)="updateDrugStock()" [disabled]="loading">
+                      <i class="fas fa-edit me-1"></i>Update Stock
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Display Section -->
+    <div class="row mt-4" *ngIf="drugs.length > 0 || sales.length > 0 || suppliers.length > 0 || orders.length > 0 || specialOrders.length > 0 || inventory.length > 0">
+      <div class="col-12">
+        <h3>Data Results</h3>
+        
+        <!-- Drugs Cards -->
+        <div *ngIf="drugs.length > 0" class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4><i class="fas fa-pills me-2 text-primary"></i>Drug Inventory</h4>
+            <span class="badge bg-primary fs-6">{{ drugs.length }} items</span>
+          </div>
+          <div class="row g-3">
+            <div class="col-lg-4 col-md-6" *ngFor="let drug of drugs; let i = index">
+              <div class="card drug-card h-100 border-0 shadow-sm" [ngClass]="'border-' + getDrugCardColor(i)">
+                <div class="card-header text-white" [ngClass]="'bg-' + getDrugCardColor(i)">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold">{{ drug.name }}</h6>
+                    <i class="fas fa-capsules"></i>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="row text-center">
+                    <div class="col-4">
+                      <div class="metric">
+                        <div class="metric-value text-success fw-bold">{{ drug.price | currency }}</div>
+                        <div class="metric-label">Price</div>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="metric">
+                        <div class="metric-value fw-bold" [ngClass]="{
+                          'text-success': drug.stock > 50,
+                          'text-warning': drug.stock > 10 && drug.stock <= 50,
+                          'text-danger': drug.stock <= 10
+                        }">{{ drug.stock }}</div>
+                        <div class="metric-label">Stock</div>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="metric">
+                        <span class="badge" [ngClass]="{
+                          'bg-success': drug.stock > 10,
+                          'bg-warning text-dark': drug.stock > 0 && drug.stock <= 10,
+                          'bg-danger': drug.stock === 0
+                        }">{{ drug.stock > 10 ? 'Available' : (drug.stock > 0 ? 'Low' : 'Out') }}</span>
+                        <div class="metric-label mt-1">Status</div>
+                      </div>
+                    </div>
+                  </div>
+                  <hr class="my-3">
+                  <div class="text-center">
+                    <small class="text-muted"><i class="fas fa-industry me-1"></i>{{ drug.manufacturer }}</small>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sales Table -->
+        <div *ngIf="sales.length > 0" class="mb-4">
+          <h4>Sales</h4>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Customer</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let sale of sales">
+                  <td>{{ sale.saleId || sale.id }}</td>
+                  <td>{{ sale.saleDate | date }}</td>
+                  <td>{{ sale.totalAmount | currency }}</td>
+                  <td>{{ sale.customerName }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+
+
+        <!-- Suppliers Table -->
+        <div *ngIf="suppliers.length > 0" class="mb-4">
+          <h4>Suppliers</h4>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th *ngIf="userType === 'admin'">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let supplier of suppliers">
+                  <td>{{ supplier.supplierId || supplier.id }}</td>
+                  <td>{{ supplier.supplierName || supplier.name }}</td>
+                  <td>{{ supplier.email }}</td>
+                  <td *ngIf="userType === 'admin'">
+                    <button class="btn btn-sm btn-success" 
+                            (click)="processDelivery(supplier.supplierId || supplier.id)"
+                            [disabled]="loading">
+                      Process Delivery
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div *ngIf="orders.length > 0" class="mb-4">
+          <h4>My Orders</h4>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Drug Name</th>
+                  <th>Quantity</th>
+                  <th>Order Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let order of orders">
+                  <td>{{ order.orderId }}</td>
+                  <td>{{ order.drugName }}</td>
+                  <td>{{ order.quantity }}</td>
+                  <td>{{ order.orderDate | date }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="{
+                      'bg-warning': order.status === 'Pending',
+                      'bg-success': order.status === 'Completed',
+                      'bg-danger': order.status === 'Cancelled'
+                    }">{{ order.status }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Inventory Cards -->
+        <div *ngIf="inventory.length > 0" class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4><i class="fas fa-warehouse me-2 text-success"></i>Inventory</h4>
+            <span class="badge bg-success fs-6">{{ inventory.length }} items</span>
+          </div>
+          <div class="row g-3">
+            <div class="col-lg-4 col-md-6" *ngFor="let item of inventory; let i = index">
+              <div class="card h-100 border-0 shadow-sm" [ngClass]="'border-' + getDrugCardColor(i)">
+                <div class="card-header text-white" [ngClass]="'bg-' + getDrugCardColor(i)">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold">{{ item.name }}</h6>
+                    <span class="badge bg-light text-dark">#{{ item.drugId }}</span>
+                  </div>
+                </div>
+                <div class="card-body text-center">
+                  <div class="metric mb-3">
+                    <div class="metric-value fw-bold fs-2" [ngClass]="{
+                      'text-success': item.stock > 50,
+                      'text-warning': item.stock > 10 && item.stock <= 50,
+                      'text-danger': item.stock <= 10
+                    }">{{ item.stock }}</div>
+                    <div class="metric-label">Stock</div>
+                  </div>
+                  <div class="mb-2">
+                    <small class="text-muted">Price: ${{ item.price }}</small><br>
+                    <small class="text-muted">{{ item.manufacturer }}</small>
+                  </div>
+                  <span class="badge fs-6" [ngClass]="{
+                    'bg-success': item.stock > 50,
+                    'bg-warning text-dark': item.stock > 10 && item.stock <= 50,
+                    'bg-danger': item.stock <= 10
+                  }">{{ item.stock > 50 ? 'High Stock' : (item.stock > 10 ? 'Medium Stock' : 'Low Stock') }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Special Orders Table -->
+        <div *ngIf="specialOrders.length > 0" class="mb-4">
+          <h4><i class="fas fa-star me-2 text-warning"></i>Special Orders</h4>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Drug Name</th>
+                  <th>Manufacturer</th>
+                  <th>Doctor ID</th>
+                  <th>Reason</th>
+                  <th>Date Requested</th>
+                  <th>Status</th>
+                  <th>Admin Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let specialOrder of specialOrders">
+                  <td>{{ specialOrder.requestId }}</td>
+                  <td>{{ specialOrder.drugName }}</td>
+                  <td>{{ specialOrder.manufacturer || 'N/A' }}</td>
+                  <td>{{ specialOrder.doctorId }}</td>
+                  <td>{{ specialOrder.reason }}</td>
+                  <td>{{ specialOrder.dateRequested | date:'short' }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="{
+                      'bg-warning': specialOrder.status === 'Pending',
+                      'bg-success': specialOrder.status === 'Approved',
+                      'bg-danger': specialOrder.status === 'Rejected',
+                      'bg-info': specialOrder.status === 'In Progress'
+                    }">{{ specialOrder.status }}</span>
+                  </td>
+                  <td>{{ specialOrder.adminNotes || 'No notes' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

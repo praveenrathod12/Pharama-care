@@ -1,0 +1,22 @@
+# .NET Backend - build artifacts
+PharmacyManagement/bin/
+PharmacyManagement/obj/
+PharmacyManagement/*.user
+
+# SENSITIVE - never push these
+PharmacyManagement/appsettings.Development.json
+
+# Angular Frontend
+pharmacy-frontend/node_modules/
+pharmacy-frontend/dist/
+pharmacy-frontend/.angular/
+
+# Angular environment with real values (only environment.ts is gitignored, prod is safe)
+pharmacy-frontend/src/environments/environment.ts
+
+# General
+.vs/
+*.suo
+*.user
+.DS_Store
+Thumbs.db

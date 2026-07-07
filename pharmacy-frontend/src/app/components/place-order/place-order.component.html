@@ -1,0 +1,127 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h4 class="mb-0">
+            <i class="fas fa-shopping-cart me-2"></i>Place Order
+          </h4>
+          <button class="btn btn-light btn-sm" (click)="goBack()">
+            <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <!-- Drug Selection -->
+            <div class="col-md-8">
+              <h5 class="mb-3">Available Drugs</h5>
+              <div class="row" *ngIf="!loading && drugs.length > 0">
+                <div class="col-md-6 col-lg-4 mb-3" *ngFor="let drug of drugs">
+                  <div class="card h-100" 
+                       [class.border-primary]="selectedDrug?.drugId === drug.drugId"
+                       style="cursor: pointer;"
+                       (click)="selectDrug(drug)">
+                    <div class="card-body">
+                      <h6 class="card-title text-primary">{{ drug.name }}</h6>
+                      <p class="card-text mb-1">
+                        <small class="text-muted">{{ drug.manufacturer }}</small>
+                      </p>
+                      <p class="card-text mb-1">
+                        <strong>Price: ${{ drug.price }}</strong>
+                      </p>
+                      <p class="card-text mb-0">
+                        <span class="badge" 
+                              [class.bg-success]="drug.stock > 10"
+                              [class.bg-warning]="drug.stock <= 10 && drug.stock > 0"
+                              [class.bg-danger]="drug.stock === 0">
+                          Stock: {{ drug.stock }}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div *ngIf="loading" class="text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading drugs...</p>
+              </div>
+              
+              <div *ngIf="!loading && drugs.length === 0" class="text-center py-4">
+                <i class="fas fa-pills fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No drugs available</p>
+              </div>
+            </div>
+            
+            <!-- Order Form -->
+            <div class="col-md-4">
+              <div class="card bg-light">
+                <div class="card-header">
+                  <h5 class="mb-0">Order Details</h5>
+                </div>
+                <div class="card-body">
+                  <div *ngIf="!selectedDrug" class="text-center text-muted">
+                    <i class="fas fa-hand-pointer fa-2x mb-3"></i>
+                    <p>Select a drug to place an order</p>
+                  </div>
+                  
+                  <div *ngIf="selectedDrug">
+                    <div class="mb-3">
+                      <label class="form-label"><strong>Selected Drug:</strong></label>
+                      <p class="mb-1">{{ selectedDrug.name }}</p>
+                      <small class="text-muted">{{ selectedDrug.manufacturer }}</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label class="form-label"><strong>Price per unit:</strong></label>
+                      <p class="mb-0">${{ selectedDrug.price }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label class="form-label"><strong>Available Stock:</strong></label>
+                      <p class="mb-0">{{ selectedDrug.stock }} units</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label for="quantity" class="form-label"><strong>Quantity:</strong></label>
+                      <input 
+                        type="number" 
+                        class="form-control" 
+                        id="quantity"
+                        [(ngModel)]="quantity"
+                        [min]="1"
+                        [max]="selectedDrug.stock"
+                        placeholder="Enter quantity">
+                      <small class="form-text text-muted">
+                        Max: {{ selectedDrug.stock }} units
+                      </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label class="form-label"><strong>Total Amount:</strong></label>
+                      <p class="h5 text-primary">${{ (selectedDrug.price * quantity).toFixed(2) }}</p>
+                    </div>
+                    
+                    <button 
+                      class="btn btn-primary w-100"
+                      [disabled]="loading || quantity <= 0 || quantity > selectedDrug.stock"
+                      (click)="placeOrder()">
+                      <i class="fas fa-shopping-cart me-2"></i>
+                      <span *ngIf="!loading">Place Order</span>
+                      <span *ngIf="loading">
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                        Placing Order...
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

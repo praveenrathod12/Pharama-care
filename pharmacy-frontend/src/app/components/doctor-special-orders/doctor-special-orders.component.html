@@ -1,0 +1,161 @@
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-1"><i class="fas fa-star me-2 text-warning"></i>Special Orders</h2>
+      <p class="text-muted mb-0">Request drugs not available in current inventory</p>
+    </div>
+    <button class="btn btn-outline-secondary" onclick="history.back()">
+      <i class="fas fa-arrow-left me-2"></i>Back
+    </button>
+  </div>
+
+  <!-- Create Special Order Form -->
+  <div class="card mb-4 border-0 shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Create Special Order</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Drug Name *</label>
+          <input type="text" class="form-control" [(ngModel)]="newSpecialOrder.drugName" 
+                 placeholder="Enter drug name" required>
+          <small class="text-muted">Enter the name of the drug not available in inventory</small>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Manufacturer</label>
+          <input type="text" class="form-control" [(ngModel)]="newSpecialOrder.manufacturer" 
+                 placeholder="Enter manufacturer (optional)">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Quantity *</label>
+          <input type="number" class="form-control" [(ngModel)]="newSpecialOrder.quantity" 
+                 min="1" placeholder="Enter quantity" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Reason for Special Order *</label>
+          <textarea class="form-control" rows="3" [(ngModel)]="newSpecialOrder.reason" 
+                    placeholder="Explain why this drug is needed and why regular inventory doesn't suffice" required></textarea>
+        </div>
+        <div class="col-12">
+          <button class="btn btn-primary" (click)="createSpecialOrder()" [disabled]="loading">
+            <i class="fas fa-paper-plane me-2"></i>Submit Special Order
+          </button>
+          <button class="btn btn-outline-secondary ms-2" (click)="resetForm()">
+            <i class="fas fa-undo me-2"></i>Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Processing request...</p>
+  </div>
+
+  <!-- My Special Orders -->
+  <div *ngIf="specialOrders.length > 0" class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h4 class="mb-0"><i class="fas fa-list me-2 text-primary"></i>My Special Orders</h4>
+      <span class="badge bg-primary fs-6 px-3 py-2">{{ specialOrders.length }} orders</span>
+    </div>
+    
+    <div class="row g-4">
+      <div class="col-lg-6 col-xl-4" *ngFor="let order of specialOrders; let i = index">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header text-white" [ngClass]="{
+            'bg-warning': order.status === 'Pending',
+            'bg-success': order.status === 'Approved',
+            'bg-danger': order.status === 'Rejected',
+            'bg-info': order.status === 'Completed'
+          }">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="mb-0 fw-bold">{{ order.drugName }}</h6>
+              <span class="badge bg-light text-dark">#{{ order.requestId }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row text-center mb-3">
+              <div class="col-4">
+                <div class="metric">
+                  <div class="metric-value text-primary fw-bold">{{ order.quantity }}</div>
+                  <div class="metric-label">Quantity</div>
+                </div>
+              </div>
+              <div class="col-8">
+                <div class="metric">
+                  <span class="badge fs-6" [ngClass]="'bg-' + getStatusColor(order.status)">
+                    <i class="fas me-1" [ngClass]="getStatusIcon(order.status)"></i>
+                    {{ order.status || 'Pending' }}
+                  </span>
+                  <div class="metric-label mt-1">Status</div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2" *ngIf="order.manufacturer">
+                <span class="text-muted">Manufacturer:</span>
+                <span>{{ order.manufacturer }}</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted">Requested:</span>
+                <span>{{ order.dateRequested | date }}</span>
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="text-muted fw-semibold">Reason:</label>
+              <p class="mb-0 small">{{ order.reason }}</p>
+            </div>
+
+            <div *ngIf="order.adminNotes" class="mb-3">
+              <label class="text-muted fw-semibold">Admin Notes:</label>
+              <p class="mb-0 small text-info">{{ order.adminNotes }}</p>
+            </div>
+
+            <div *ngIf="order.dateResolved" class="text-center">
+              <small class="text-muted">
+                <i class="fas fa-calendar-check me-1"></i>Resolved: {{ order.dateResolved | date }}
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drug Availability Check -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-info text-white">
+      <h5 class="mb-0"><i class="fas fa-search me-2"></i>Check Drug Availability</h5>
+    </div>
+    <div class="card-body">
+      <p class="text-muted mb-3">Before creating a special order, check if the drug is available in our current inventory:</p>
+      <div class="row g-3">
+        <div class="col-md-8">
+          <input type="text" class="form-control" #drugSearch placeholder="Enter drug name to check availability">
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-info w-100" (click)="checkDrugAvailability(drugSearch.value)">
+            <i class="fas fa-search me-2"></i>Check Availability
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && specialOrders.length === 0" class="text-center py-5">
+    <div class="mb-4">
+      <i class="fas fa-star text-muted" style="font-size: 4rem;"></i>
+    </div>
+    <h4 class="text-muted">No Special Orders Yet</h4>
+    <p class="text-muted">You haven't created any special orders. Use the form above to request drugs not available in inventory.</p>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger" role="alert">
+    <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+  </div>
+</div>
